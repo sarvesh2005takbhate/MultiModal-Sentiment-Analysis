@@ -1,0 +1,84 @@
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Emotion Recognition - Configuration
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# --- Project Paths ---
+paths:
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  splits: "data/splits"
+  checkpoints: "checkpoints"
+  logs: "logs"
+
+# --- Dataset Settings ---
+dataset:
+  name: "meld"
+  num_classes: 7
+  classes:
+    - "neutral"
+    - "surprise"
+    - "fear"
+    - "sadness"
+    - "joy"
+    - "disgust"
+    - "anger"
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+# --- Video Preprocessing ---
+video:
+  fps: 5                  # frames per second to extract
+  face_size: 224           # face crop size (224x224)
+  max_frames: 15           # max frames per utterance
+  imagenet_mean: [0.485, 0.456, 0.406]
+  imagenet_std: [0.229, 0.224, 0.225]
+
+# --- Audio Preprocessing ---
+audio:
+  sample_rate: 16000       # 16kHz mono
+  duration: 3.0            # seconds (pad/truncate)
+  n_mfcc: 40               # MFCC coefficients
+  n_mels: 128              # mel-spectrogram bins
+  n_fft: 2048
+  hop_length: 512
+
+# --- Text Preprocessing ---
+text:
+  model_name: "roberta-base"
+  max_length: 128
+
+# --- Model Architecture ---
+model:
+  embedding_dim: 256       # per-modality embedding dimension
+  fusion_dim: 768          # concatenated (256 * 3)
+  hidden_dim: 256          # fusion hidden layer
+  dropout: 0.3
+  num_classes: 7
+  # Encoder choices
+  text_encoder: "roberta-base"
+  audio_encoder: "cnn1d"   # "cnn1d" or "wav2vec2"
+  video_encoder: "resnet50" # "resnet50" or "efficientnet"
+  temporal_agg: "mean"     # "mean" or "lstm"
+  fusion_type: "attention" # "attention" or "mlp"
+
+# --- Training Hyperparameters ---
+training:
+  batch_size: 16
+  epochs: 50
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  max_grad_norm: 1.0
+  patience: 5              # early stopping patience
+  num_workers: 4
+  seed: 42
+  mixed_precision: true
+  log_interval: 10         # log every N batches
+
+# --- Evaluation ---
+evaluation:
+  batch_size: 32
+  plot_confusion_matrix: true
+  plot_roc_curves: true
+  run_ablation: true       # unimodal baselines
